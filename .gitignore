@@ -1,1 +1,3 @@
-server\nclient\n*.o
+server
+client
+*.o
