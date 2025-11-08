@@ -1,35 +1,37 @@
 #include <stdio.h>
-#include <unistd.h>     // For fork()
+#include <stdlib.h>     // For exit()
+#include <unistd.h>     // For fork(), close()
 #include <sys/wait.h>   // For waitpid()
-#include "networking.h" // Your networking library
-#include "chat.h"       // The chat logic library
+#include <string.h>     // For string functions
+#include "networking.h" // Networking header
+#include "chat.h"       // Chat handling functions
 
 #define CHAT_PORT 8080
 
+// --- Main Server Function ---
 int main() {
     char host_name[100];
+
     printf("Enter a name for this chat host: ");
     fgets(host_name, sizeof(host_name), stdin);
-    // remove newline character
+    host_name[strcspn(host_name, "\n")] = '\0'; // Remove newline
 
-    printf("Starting server...\n");
+    printf("\n%s's Chat Server Starting...\n", host_name);
+
     int server_fd = setup_tcp_server(CHAT_PORT);
     if (server_fd < 0) {
         fprintf(stderr, "Failed to start server.\n");
         return 1;
     }
-    
-    // TODO: Start broadcasting the server's presence in a separate thread/process
-    // (For now, we can skip this and focus on the main accept loop)
 
     printf("Server is listening on port %d\n", CHAT_PORT);
 
     while (1) {
         printf("Waiting for a new client to connect...\n");
+
         int client_fd = accept_new_client(server_fd);
         if (client_fd < 0) {
-            fprintf(stderr, "Failed to accept client.\n");
-            continue; // Go back to waiting
+            continue; // No client, loop again
         }
 
         pid_t pid = fork();
@@ -37,18 +39,20 @@ int main() {
         if (pid < 0) {
             perror("fork failed");
             close(client_fd);
-        } else if (pid == 0) { // This is the Child Process
-            close(server_fd); // Child doesn't need the listener
-            printf("Client connected! Child process created.\n");
-            
-            // TODO: Call the chat handling function from chat.c
+        } 
+        else if (pid == 0) {  // Child process
+            close(server_fd); // Child doesn't need listener
+            printf("Client connected! (child process)\n");
+
             handle_server_session(client_fd);
 
             printf("Client disconnected. Child process exiting.\n");
             close(client_fd);
-            return 0; // Exit child process
-        } else { // This is the Parent Process
-            close(client_fd); // Parent doesn't need this connection
+            exit(0);
+        } 
+        else { // Parent process
+            close(client_fd); // Parent doesn't need this socket
+            waitpid(-1, NULL, WNOHANG); // Clean up finished child
         }
     }
 
