@@ -8,28 +8,6 @@
 
 #define CHAT_PORT 8080
 
-// --- Dummy Implementations (for testing) ---
-int setup_tcp_server(int port) {
-    printf("[dummy] setup_tcp_server called on port %d\n", port);
-    return 1; // Simulated server socket
-}
-
-int accept_new_client(int server_fd) {
-    static int count = 0;
-    if (count++ == 0) {
-        printf("[dummy] Simulating one client connection...\n");
-        return 2; // Simulated client socket
-    }
-    sleep(3); // Simulate waiting
-    return -1; // No new client
-}
-
-void handle_server_session(int client_fd) {
-    printf("[dummy] Handling chat session for client_fd=%d\n", client_fd);
-    sleep(2); // Simulate session delay
-    printf("[dummy] Chat session ended for client_fd=%d\n", client_fd);
-}
-
 // --- Main Server Function ---
 int main() {
     char host_name[100];
