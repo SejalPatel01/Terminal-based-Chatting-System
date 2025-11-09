@@ -99,13 +99,6 @@ void join_room()
     fgets(pass_input, sizeof(pass_input), stdin);
     pass_input[strcspn(pass_input, "\n")] = '\0';
 
-    if (strcmp(pass_input, chosen_room.password) != 0)
-    {
-        printf("Wrong password! Returning to main menu.\n");
-        sleep(2);
-        return; // Return to main menu
-    }
-
     printf("Connecting to %s at %s...\n", chosen_room.name, chosen_room.ip);
 
     int server_fd = connect_to_server(chosen_room.ip, CHAT_PORT);
