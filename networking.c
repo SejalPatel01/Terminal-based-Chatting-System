@@ -148,3 +148,50 @@ int receive_broadcast(char* buffer, int buffer_size){
     // 4. Return the number of bytes received.
     return recv_bytes;
 }
+
+// This is the new function that captures the sender's IP
+int receive_broadcast_discovery(char* buffer, int buffer_size, struct sockaddr_in* sender_addr) {
+    int sockfd = socket(AF_INET, SOCK_DGRAM, 0);
+    if(sockfd < 0) {
+        perror("UDP socket creation failed");
+        return -1;
+    }
+
+    // Set socket options to allow address reuse (good practice)
+    int opt = 1;
+    setsockopt(sockfd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
+
+    struct sockaddr_in recv_addr;
+    memset(&recv_addr, 0, sizeof(recv_addr));
+    recv_addr.sin_family = AF_INET;
+    recv_addr.sin_port = htons(8888); // Our discovery port
+    recv_addr.sin_addr.s_addr = INADDR_ANY;
+
+    if (bind(sockfd, (struct sockaddr*)&recv_addr, sizeof(recv_addr)) < 0) {
+        perror("Bind failed");
+        close(sockfd);
+        return -1;
+    }
+
+    // --- THIS IS THE IMPORTANT CHANGE ---
+    struct sockaddr_in from_addr;
+    socklen_t from_len = sizeof(from_addr);
+
+    printf("Scanning for rooms...\n");
+    ssize_t recv_bytes = recvfrom(sockfd, buffer, buffer_size - 1, 0, 
+                                  (struct sockaddr*)&from_addr, &from_len);
+
+    if (recv_bytes < 0) {
+        perror("Broadcast receive failed");
+        close(sockfd);
+        return -1;
+    }
+
+    buffer[recv_bytes] = '\0'; // Null-terminate the received string
+
+    // Copy the sender's address info to the output parameter
+    *sender_addr = from_addr;
+
+    close(sockfd);
+    return recv_bytes;
+}

@@ -4,6 +4,8 @@
 // TCP Functions for the Chat
 // ---------------------------
 
+#include <netinet/in.h>
+
 /**
  * @brief Sets up a TCP server socket for listening.
  * @param port The port number to listen on.
@@ -43,5 +45,7 @@ void send_broadcast(const char* message);
  * @return Number of bytes received, or -1 on error.
  */
 int receive_broadcast(char* buffer, int buffer_size);
+
+int receive_broadcast_discovery(char* buffer, int buffer_size, struct sockaddr_in* sender_addr); 
 
 #endif
