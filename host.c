@@ -141,7 +141,7 @@ static void *broadcast_room_thread(void *arg)
 {
     (void)arg;
     char broadcast_message[200];
-    snprintf(broadcast_message, sizeof(broadcast_message), "%s", global_room_name);
+    snprintf(broadcast_message, sizeof(broadcast_message), "%s|%s", global_room_name, global_password);
     while (1)
     {
         send_broadcast(broadcast_message);
