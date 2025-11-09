@@ -11,7 +11,7 @@ int main() {
     printf("Enter your name: ");
     fgets(user_name, sizeof(user_name), stdin);
     // remove newline character
-
+    user_name[strcspn(user_name, "\n")] = '\0';
     // TODO: Use receive_broadcast() from networking.c to find servers
     // and let the user choose one. For now, we'll use a hardcoded IP.
 

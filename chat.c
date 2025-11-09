@@ -113,7 +113,7 @@ void* start_client_receiver(void* socket_fd_ptr) {
     int server_fd = *(int*)socket_fd_ptr;
     
     // Memory ko free karna (kyunki 'client.c' ne ise 'malloc' kiya tha)
-    free(socket_fd_ptr); 
+    //free(socket_fd_ptr); 
 
     char buffer[BUFFER_SIZE];
     int read_size;
