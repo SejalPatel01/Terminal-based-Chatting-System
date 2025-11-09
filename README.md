@@ -14,7 +14,6 @@ This project was built to demonstrate a deep understanding of core computer syst
 | Purvi Nakum | 202401172 | Purvi917 |
 | Sejal Patel | 202401155 | SejalPatel01 |
 | Vishwa Prajapati | 202401163 | Vishwa7399 |
-|
 
 ---
 
