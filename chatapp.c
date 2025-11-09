@@ -391,6 +391,7 @@ void generate_password(char *pass_buffer)
  */
 void *broadcast_room_thread(void *arg)
 {
+    (void)arg; // <-- FIX: Silences 'unused parameter' warning
     char broadcast_message[200];
     snprintf(broadcast_message, sizeof(broadcast_message), "%s|%s", global_room_name, global_password);
 
@@ -407,10 +408,11 @@ void *broadcast_room_thread(void *arg)
  */
 void *server_listener_thread(void *arg)
 {
+    (void)arg; // <-- FIX: Silences 'unused parameter' warning
     int server_fd = setup_tcp_server(CHAT_PORT);
     if (server_fd < 0)
     {
-        fprintf(stderr, "Host: Failed to setup server socket\n"); // <-- FIXED (log to stderr)
+        fprintf(stderr, "Host: Failed to setup server socket\n");
         return NULL;
     }
 
@@ -419,7 +421,7 @@ void *server_listener_thread(void *arg)
         int client_fd = accept_new_client(server_fd);
         if (client_fd < 0)
         {
-            fprintf(stderr, "Host: Failed to accept client\n"); // <-- FIXED (log to stderr)
+            fprintf(stderr, "Host: Failed to accept client\n");
             continue;
         }
 
@@ -430,7 +432,7 @@ void *server_listener_thread(void *arg)
         pthread_t client_tid;
         if (pthread_create(&client_tid, NULL, handle_client_thread, (void *)client_fd_ptr) != 0)
         {
-            fprintf(stderr, "Host: Failed to create client handler thread\n"); // <-- FIXED (log to stderr)
+            fprintf(stderr, "Host: Failed to create client handler thread\n");
             free(client_fd_ptr);
             close(client_fd);
         }
@@ -463,14 +465,14 @@ void *handle_client_thread(void *client_socket_ptr)
     // Use read_line_from_socket
     if (read_line_from_socket(client_fd, buffer, sizeof(buffer)) <= 0)
     {
-        fprintf(stderr, "Host: Client failed to send password in time.\n"); // <-- FIXED
+        fprintf(stderr, "Host: Client failed to send password in time.\n");
         close(client_fd);
         return NULL;
     }
 
     if (strcmp(buffer, global_password) != 0)
     {
-        fprintf(stderr, "Host: Client %d sent wrong password.\n", client_fd); // <-- FIXED
+        fprintf(stderr, "Host: Client %d sent wrong password.\n", client_fd);
         close(client_fd);
         return NULL;
     }
@@ -480,27 +482,27 @@ void *handle_client_thread(void *client_socket_ptr)
     // Use read_line_from_socket
     if (read_line_from_socket(client_fd, user_name, sizeof(user_name)) <= 0)
     {
-        fprintf(stderr, "Host: Client %d failed to send name in time.\n", client_fd); // <-- FIXED
+        fprintf(stderr, "Host: Client %d failed to send name in time.\n", client_fd);
         close(client_fd);
         return NULL;
     }
 
     if (is_name_duplicate(user_name))
     {
-        fprintf(stderr, "Host: Client %d tried duplicate name: %s\n", client_fd, user_name); // <-- FIXED
-        write(client_fd, "REJECT_NAME\n", 12);                                               // Send newline
+        fprintf(stderr, "Host: Client %d tried duplicate name: %s\n", client_fd, user_name);
+        write(client_fd, "REJECT_NAME\n", 12);
         close(client_fd);
         return NULL;
     }
 
     // --- 3. ACCEPT CLIENT ---
-    fprintf(stderr, "Host: Client %d accepted with name: %s\n", client_fd, user_name); // <-- FIXED
-    write(client_fd, "ACCEPT\n", 7);                                                   // Send newline
+    fprintf(stderr, "Host: Client %d accepted with name: %s\n", client_fd, user_name);
+    write(client_fd, "ACCEPT\n", 7);
     add_client_to_list(client_fd, user_name);
 
     // Announce the new user to everyone
     snprintf(buffer, sizeof(buffer), "[System] %s has joined the room.", user_name);
-    snprintf(message_with_newline, sizeof(message_with_newline), "%s\n", buffer); // Add newline
+    snprintf(message_with_newline, sizeof(message_with_newline), "%s\n", buffer);
     broadcast_message_to_all(message_with_newline, -1);
 
     // Remove the read timeout
@@ -510,20 +512,20 @@ void *handle_client_thread(void *client_socket_ptr)
     // --- 4. MESSAGE RELAY LOOP ---
     while (read_line_from_socket(client_fd, buffer, sizeof(buffer)) > 0)
     {
-
         // Re-add the newline before broadcasting so receivers get a full line
         snprintf(message_with_newline, sizeof(message_with_newline), "%s\n", buffer);
         broadcast_message_to_all(message_with_newline, client_fd);
     }
 
     // --- 5. DISCONNECT ---
-    fprintf(stderr, "Host: Client %s (fd %d) disconnected.\n", user_name, client_fd); // <-- FIXED
+    // <-- FIX: Swapped arguments
+    fprintf(stderr, "Host: Client %s (fd %d) disconnected.\n", user_name, client_fd);
     close(client_fd);
     remove_client_from_list(client_fd);
 
     // Announce the user leaving
     snprintf(buffer, sizeof(buffer), "[System] %s has left the room.", user_name);
-    snprintf(message_with_newline, sizeof(message_with_newline), "%s\n", buffer); // Add newline
+    snprintf(message_with_newline, sizeof(message_with_newline), "%s\n", buffer);
     broadcast_message_to_all(message_with_newline, -1);
 
     return NULL;
@@ -603,7 +605,7 @@ void broadcast_message_to_all(const char *message, int sender_fd)
             if (write(client_list[i].socket_fd, message, strlen(message)) < 0)
             {
                 // Log to stderr
-                fprintf(stderr, "Host: write to client %d failed\n", client_list[i].socket_fd); // <-- FIXED
+                fprintf(stderr, "Host: write to client %d failed\n", client_list[i].socket_fd);
             }
         }
     }

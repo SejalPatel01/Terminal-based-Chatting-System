@@ -8,6 +8,7 @@
 
 int setup_tcp_server(int port)
 {
+    // TODO:
     // 1. Create a socket using socket().
     int server_fd;
     server_fd = socket(AF_INET, SOCK_STREAM, 0);
@@ -44,7 +45,6 @@ int setup_tcp_server(int port)
 
 int accept_new_client(int server_socket_fd)
 {
-    // TODO:
     // 1. Call accept() on the server socket.
     int client_socket_fd = accept(server_socket_fd, NULL, NULL);
     // 2. This will block until a client connects.

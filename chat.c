@@ -1,7 +1,8 @@
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
-#include <pthread.h> // For the mutex
+#include <pthread.h>    // For the mutex
+#include <sys/socket.h> // <-- ADD THIS INCLUDE
 #include "chat.h"
 #include "networking.h"
 
@@ -37,14 +38,16 @@ void start_client_sender(int server_fd, const char *user_name)
         {
             // This happens if stdin is closed (e.g., Ctrl+D)
             printf("Disconnecting...\n");
-            break; // Exit loop
+            shutdown(server_fd, SHUT_WR); // <-- ADD THIS LINE
+            break;                        // Exit loop
         }
 
         // Check if the user wants to quit
         if (strncmp(keyboard_input, "exit\n", 5) == 0)
         {
             printf("Disconnecting...\n");
-            break; // Exit loop
+            shutdown(server_fd, SHUT_WR); // <-- ADD THIS LINE
+            break;                        // Exit loop
         }
 
         // 1b. Prepend the user's name to the message
@@ -60,10 +63,7 @@ void start_client_sender(int server_fd, const char *user_name)
         }
     }
 
-    // Loop is broken, so close the connection
-    // close(server_fd);
-    // Note: Closing the socket here will cause the receiver thread's
-    // read() to return 0, which will make it exit cleanly.
+    // Loop is broken. The main() function in chatapp.c will handle the join and close.
 }
 
 /**
@@ -72,25 +72,24 @@ void start_client_sender(int server_fd, const char *user_name)
 void start_client_receiver(void *socket_fd_ptr)
 {
     int server_fd = *(int *)socket_fd_ptr;
-    char buffer[2048]; // Buffer for incoming messages
-    ssize_t bytes_read;
+    char buffer[2048];      // Buffer for incoming messages
+    ssize_t bytes_read = 0; // Initialize to 0
 
     // 1. Loop forever, reading from the server
-    // read() is a blocking call; it will wait here for data.
-    while (read_line_from_socket(server_fd, buffer, BUFFER_SIZE - 1) > 0)
+    while ((bytes_read = read_line_from_socket(server_fd, buffer, BUFFER_SIZE - 1)) > 0)
     {
         // buffer is now a clean string with no newline
 
         // --- CRITICAL SECTION: Printing ko protect karna ---
         pthread_mutex_lock(&screen_lock);
-        printf("\n%s", buffer);              // Screen par print karna
-        printf("\nYou: ");                   // Re-print the user's prompt
-        fflush(stdout);                      // Turant display karna
+        printf("\n%s", buffer);             // Screen par print karna
+        printf("\nYou: ");                  // Re-print the user's prompt
+        fflush(stdout);                     // Turant display karna
         pthread_mutex_unlock(&screen_lock); // Taala (Mutex) unlock karna
         // --- END OF CRITICAL SECTION ---
     }
+
     // 1b. If read() returns 0 or -1, the server disconnected
-    // We don't need to lock here, the sender thread is likely already done.
     if (bytes_read == 0)
     {
         printf("\nServer disconnected. Press Enter to exit.\n");
@@ -101,6 +100,5 @@ void start_client_receiver(void *socket_fd_ptr)
         printf("\nConnection closed. Press Enter to exit.\n");
     }
 
-    // Ensure the main thread (sender) can exit its loop
-    // close(server_fd); // Close our end
+    // This thread will now exit, unblocking pthread_join() in main.
 }
