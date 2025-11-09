@@ -48,4 +48,10 @@ int receive_broadcast(char* buffer, int buffer_size);
 
 int receive_broadcast_discovery(char* buffer, int buffer_size, struct sockaddr_in* sender_addr); 
 
+/**
+ * @brief Reads a single line (up to '\n') from a socket.
+ * @return Number of bytes read (excluding newline), 0 on disconnect, -1 on error.
+ */
+int read_line_from_socket(int fd, char* buffer, int max_len);
+
 #endif

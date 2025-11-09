@@ -1,6 +1,6 @@
 #ifndef CHAT_H
 #define CHAT_H
-
+#define BUFFER_SIZE 2048
 /*
  * Client-Side Functions
  * These are called by client.c
