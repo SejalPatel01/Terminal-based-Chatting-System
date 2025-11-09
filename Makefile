@@ -4,13 +4,14 @@ CC := gcc
 CFLAGS := -Wall -Wextra -pthread
 
 # Source files for our single program
-SRCS := chatapp.c networking.c chat.c
+# We add host.c and join.c
+SRCS := chatapp.c host.c join.c networking.c chat.c
 
 # Object files (automatically derived from source)
 OBJS := $(SRCS:.c=.o)
 
 # Name of the final program
-EXEC := chatapp
+EXEC := app
 
 # Default goal: build the chatapp
 all: $(EXEC)
