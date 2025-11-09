@@ -191,15 +191,12 @@ static void *handle_client_thread(void *client_socket_ptr)
     char user_name[MAX_NAME_LEN];
     char message_with_newline[BUFFER_SIZE + 2];
 
-    struct timeval tv;
-    tv.tv_sec = 8;
-    tv.tv_usec = 0;
-    setsockopt(client_fd, SOL_SOCKET, SO_RCVTIMEO, (const char *)&tv, sizeof tv);
-
+    // --- 1. AUTHENTICATION: Get Password ---
+    // (Timeout logic has been removed)
     memset(buffer, 0, sizeof(buffer));
     if (read_line_from_socket(client_fd, buffer, sizeof(buffer)) <= 0)
     {
-        fprintf(stderr, "Host: Client failed to send password in time.\n");
+        fprintf(stderr, "Host: Client disconnected before sending password.\n");
         close(client_fd);
         return NULL;
     }
@@ -210,10 +207,11 @@ static void *handle_client_thread(void *client_socket_ptr)
         return NULL;
     }
 
+    // --- 2. AUTHENTICATION: Get Name ---
     memset(user_name, 0, sizeof(user_name));
     if (read_line_from_socket(client_fd, user_name, sizeof(user_name)) <= 0)
     {
-        fprintf(stderr, "Host: Client %d failed to send name in time.\n", client_fd);
+        fprintf(stderr, "Host: Client %d disconnected before sending name.\n", client_fd);
         close(client_fd);
         return NULL;
     }
@@ -225,6 +223,7 @@ static void *handle_client_thread(void *client_socket_ptr)
         return NULL;
     }
 
+    // --- 3. ACCEPT CLIENT ---
     fprintf(stderr, "Host: Client %d accepted with name: %s\n", client_fd, user_name);
     write(client_fd, "ACCEPT\n", 7);
     add_client_to_list(client_fd, user_name);
@@ -233,15 +232,14 @@ static void *handle_client_thread(void *client_socket_ptr)
     snprintf(message_with_newline, sizeof(message_with_newline), "%s\n", buffer);
     broadcast_message_to_all(message_with_newline, -1);
 
-    tv.tv_sec = 0;
-    setsockopt(client_fd, SOL_SOCKET, SO_RCVTIMEO, (const char *)&tv, sizeof tv);
-
+    // --- 4. MESSAGE RELAY LOOP ---
     while (read_line_from_socket(client_fd, buffer, sizeof(buffer)) > 0)
     {
         snprintf(message_with_newline, sizeof(message_with_newline), "%s\n", buffer);
         broadcast_message_to_all(message_with_newline, client_fd);
     }
 
+    // --- 5. DISCONNECT ---
     fprintf(stderr, "Host: Client %s (fd %d) disconnected.\n", user_name, client_fd);
     close(client_fd);
     remove_client_from_list(client_fd);

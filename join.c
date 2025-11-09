@@ -40,10 +40,9 @@ void join_room()
         if (bytes > 0)
         {
             char *sender_ip = inet_ntoa(sender_addr.sin_addr);
-            char *room_name = strtok(buffer, "|");
-            char *password = strtok(NULL, "\n");
+            char *room_name = buffer;
 
-            if (room_name && password)
+            if (room_name)
             {
                 int found = 0;
                 for (int j = 0; j < room_count; j++)
@@ -58,7 +57,6 @@ void join_room()
                 {
                     strncpy(rooms[room_count].name, room_name, 99);
                     strncpy(rooms[room_count].ip, sender_ip, 19);
-                    strncpy(rooms[room_count].password, password, 9);
                     room_count++;
                 }
             }
