@@ -10,9 +10,9 @@ This project was built to demonstrate a deep understanding of core computer syst
 
 | Name | Student ID | GitHub ID |
 | :--- | :--- | :--- |
+| Sejal Patel | 202401155 | SejalPatel01 |
 | Prince Patel | 202401151 | Prince-Patel84 |
 | Purvi Nakum | 202401172 | Purvi917 |
-| Sejal Patel | 202401155 | SejalPatel01 |
 | Vishwa Prajapati | 202401163 | Vishwa7399 |
 
 ---
